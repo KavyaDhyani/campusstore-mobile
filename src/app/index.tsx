@@ -2,18 +2,43 @@
  * CampusStore — Home screen.
  * Header card, search bar and the "Shop by Category" section, plus campus notes.
  */
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { BottomTabInset, CampusColors, Spacing } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, 'Category pages are coming soon.');
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        // Taps on buttons work even while the keyboard is open
+        // (otherwise the first tap only closes the keyboard).
+        keyboardShouldPersistTaps="handled"
       >
         {/* Header */}
         <View style={styles.headerCard}>
@@ -32,13 +57,35 @@ export default function HomeScreen() {
         </View>
 
         {/* Search */}
-        <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search pens, snacks, bottles..."
-            placeholderTextColor={CampusColors.muted}
-          />
+        <View style={styles.searchSection}>
+          <View style={styles.searchBox}>
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search pens, snacks, bottles..."
+              placeholderTextColor={CampusColors.muted}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                style={styles.clearButton}
+                onPress={clearSearch}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                hitSlop={8}
+              >
+                <Text style={styles.clearText}>✕</Text>
+              </Pressable>
+            )}
+          </View>
+
+          {trimmedQuery.length > 0 && (
+            <Text style={styles.searchPreview}>
+              Searching for:{' '}
+              <Text style={styles.searchPreviewQuery}>“{trimmedQuery}”</Text>
+            </Text>
+          )}
         </View>
 
         {/* Shop by Category */}
@@ -49,6 +96,14 @@ export default function HomeScreen() {
             Everything you need between lectures, labs and late-night study
             sessions.
           </Text>
+
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.gridItem}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
         </View>
 
         {/* Campus notes */}
@@ -143,6 +198,10 @@ const styles = StyleSheet.create({
   },
 
   // Search
+  // Groups the search box and the preview line so they sit close together.
+  searchSection: {
+    gap: 10,
+  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -162,6 +221,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: CampusColors.ink,
     paddingVertical: 0, // removes Android's default vertical padding
+  },
+  // Small round "✕" button at the right end of the search box.
+  clearButton: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: CampusColors.sage,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearText: {
+    color: CampusColors.board,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  // "Searching for: ..." line under the search box.
+  searchPreview: {
+    color: CampusColors.muted,
+    fontSize: 14,
+    paddingHorizontal: 4,
+  },
+  // Highlights the query inside the preview line.
+  searchPreviewQuery: {
+    color: CampusColors.board,
+    fontWeight: '700',
   },
 
   // Shop by Category
@@ -183,6 +267,19 @@ const styles = StyleSheet.create({
     color: CampusColors.muted,
     fontSize: 15,
     lineHeight: 22,
+  },
+  // 2-column grid: items flow left to right and wrap onto the next line.
+  // space-between pushes the two 48% items to the edges, leaving a 4% gutter.
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 14,
+    marginTop: 8,
+  },
+  // One grid cell. Two of these (48% + 48%) fit on a row.
+  gridItem: {
+    width: '48%',
   },
 
   // Campus notes

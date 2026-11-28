@@ -26,6 +26,22 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/**
+ * CampusStore "Chalkboard Green" palette.
+ * The app is locked to light mode (app.json), so screens use these fixed colours.
+ */
+export const CampusColors = {
+  page: '#F6F4EE', // off-white page background (like notebook paper)
+  board: '#1F4D3A', // chalkboard green: header card, accents
+  boardText: '#F7F5EE', // chalk-white text on the green board
+  sage: '#B9D3C4', // soft secondary text on the green board
+  chalk: '#F2D06B', // chalk-yellow highlight (location pill)
+  ink: '#1A1F1C', // main text on the page
+  muted: '#5F6B64', // secondary text and placeholders on the page
+  border: '#D9D5C8', // hairlines and card borders
+  white: '#FFFFFF', // input and card surfaces
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */

@@ -28,8 +28,12 @@ src/
     _layout.tsx        root layout (native tabs)
     index.tsx          Home screen
     explore.tsx        Explore tab
+  components/
+    CategoryCard.tsx   reusable category tile
   constants/
     theme.ts           CampusColors palette and spacing
+  data/
+    categories.ts      Category type and local category list
 ```
 
 ## Assignment 1: static home shell
@@ -50,3 +54,21 @@ What changed:
 | Home | Scrolled |
 | --- | --- |
 | ![Home screen](docs/screenshots/a1-home.png) | ![Home screen scrolled](docs/screenshots/a1-home-scrolled.png) |
+
+## Assignment 2: interactive home and data-driven categories
+
+What changed:
+
+- **Controlled search:** the search `TextInput` keeps its text in `useState` (`value` + `onChangeText`).
+- **Clear button:** a ✕ button appears only while the search box has text, and resets it.
+- **Search preview:** a "Searching for: …" line appears when the trimmed text is not empty. Nothing is filtered yet.
+- **Category data:** `src/data/categories.ts` exports the `Category` type (`id`, `name`, `image`) and six campus categories.
+- **Reusable card:** `src/components/CategoryCard.tsx` takes `category: Category` and `onPress: (category: Category) => void`. It renders a remote image, the name and an accessible `Pressable`.
+- **Category grid:** Home builds a 2-column `flexWrap` grid with `categories.map`, keyed by `category.id`.
+- **Tap action:** tapping a card shows an `Alert` with that category's name. Navigation comes in Assignment 3.
+
+### Screenshots
+
+| Search and categories | Category alert |
+| --- | --- |
+| ![Search preview and category grid](docs/screenshots/a2-search-grid.png) | ![Alert after tapping a category](docs/screenshots/a2-alert.png) |

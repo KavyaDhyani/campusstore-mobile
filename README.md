@@ -1,56 +1,52 @@
-# Welcome to your Expo app 👋
+# CampusStore
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+CampusStore is a mobile app for browsing campus essentials: stationery, snacks, study gear, bottles and room essentials. It is a browsing interface only, with no checkout.
 
-## Get started
+It is built with Expo, Expo Router, React Native core components and TypeScript. The app grows over five assignments in this one repository, and each assignment is tagged (`assignment-1` to `assignment-5`).
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run the app
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with Expo Go (Android) or the Camera app (iOS), or press `a` for an Android emulator.
 
-### Other setup steps
+Checks:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx expo lint
+npx tsc --noEmit
+```
 
-## Learn more
+## Project structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```text
+src/
+  app/
+    _layout.tsx        root layout (native tabs)
+    index.tsx          Home screen
+    explore.tsx        Explore tab
+  constants/
+    theme.ts           CampusColors palette and spacing
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Assignment 1: static home shell
 
-## Join the community
+What changed:
 
-Join our community of developers creating universal apps.
+- **Home screen** (`src/app/index.tsx`) replaces the Expo starter screen.
+- **Safe area:** `SafeAreaView` keeps content clear of the notch and status bar.
+- **Header card:** app name, tagline, and a horizontal Flexbox row (`flexDirection: 'row'`) with the campus location pill and opening hours.
+- **Search bar:** an uncontrolled `TextInput` with a placeholder.
+- **Scrolling:** a `ScrollView` holds the "Shop by Category" title, its intro text and campus note cards, so everything stays readable on small phones.
+- **Styles:** all styles are in `StyleSheet.create`. Colours come from the "Chalkboard Green" `CampusColors` palette in `src/constants/theme.ts`.
+- **Text rule:** every string is inside a `Text` component, never raw inside a `View`.
+- **App config:** the app is locked to light mode and uses a green splash screen.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Screenshots
+
+| Home | Scrolled |
+| --- | --- |
+| ![Home screen](docs/screenshots/a1-home.png) | ![Home screen scrolled](docs/screenshots/a1-home-scrolled.png) |

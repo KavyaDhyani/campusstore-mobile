@@ -2,9 +2,9 @@
  * CampusStore — Home screen.
  * Header card, search bar and the "Shop by Category" section, plus campus notes.
  */
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,12 +22,17 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
+  const router = useRouter();
+
   const clearSearch = () => {
     setSearchQuery('');
   };
 
   const handleCategoryPress = (category: Category) => {
-    Alert.alert(category.name, 'Category pages are coming soon.');
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   return (

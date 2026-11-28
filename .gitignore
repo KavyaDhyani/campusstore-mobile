@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Windows download leftovers and the assignment brief
+*:Zone.Identifier
+Hw-1.md

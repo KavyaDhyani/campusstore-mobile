@@ -25,9 +25,13 @@ npx tsc --noEmit
 ```text
 src/
   app/
-    _layout.tsx        root layout (native tabs)
-    index.tsx          Home screen
-    explore.tsx        Explore tab
+    _layout.tsx        root Stack navigator
+    (tabs)/
+      _layout.tsx      native tabs (Home + Explore)
+      index.tsx        Home screen
+      explore.tsx      Explore tab
+    category/
+      [id].tsx         dynamic category screen
   components/
     CategoryCard.tsx   reusable category tile
   constants/
@@ -72,3 +76,29 @@ What changed:
 | Search and categories | Category alert |
 | --- | --- |
 | ![Search preview and category grid](docs/screenshots/a2-search-grid.png) | ![Alert after tapping a category](docs/screenshots/a2-alert.png) |
+
+## Assignment 3: category navigation
+
+What changed:
+
+- **Root Stack:** `src/app/_layout.tsx` is now a `Stack` holding the `(tabs)` group (header hidden) and `category/[id]`.
+- **Tabs group:** Home and Explore moved into `src/app/(tabs)/`. Its layout renders the existing native tabs. The group name does not appear in URLs, so Home is still `/`.
+- **Dynamic route:** a single `src/app/category/[id].tsx` screen shows whichever category was opened. There is no separate file per category.
+- **Navigation from Home:** tapping a card calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` instead of showing an alert.
+- **Lookup:** the screen reads `id` with typed `useLocalSearchParams<{ id: string }>()` and finds the category with `categories.find(item => item.id === id)`.
+- **Header title:** set with `category?.name ?? 'Category'`.
+- **Invalid IDs:** an unknown ID such as `/category/999` shows a "Category not found" view instead of crashing.
+- **Back navigation:** the header back arrow and the "Back to Home" button return to Home. `unstable_settings.anchor = '(tabs)'` keeps Home underneath even when a category link is opened directly.
+
+Navigation flow:
+
+```text
+Home (tab) --tap category--> /category/[id] (Stack) --Back--> Home
+Explore (tab)
+```
+
+### Screenshots
+
+| Category screen | Invalid category |
+| --- | --- |
+| ![Stationery category screen](docs/screenshots/a3-category.png) | ![Category not found for ID 999](docs/screenshots/a3-not-found.png) |

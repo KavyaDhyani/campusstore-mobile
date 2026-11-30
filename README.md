@@ -34,10 +34,12 @@ src/
       [id].tsx         dynamic category screen
   components/
     CategoryCard.tsx   reusable category tile
+    ProductCard.tsx    reusable product tile with ADD
   constants/
     theme.ts           CampusColors palette and spacing
   data/
     categories.ts      Category type and local category list
+    products.ts        Product type and local product list
 ```
 
 ## Assignment 1: static home shell
@@ -102,3 +104,21 @@ Explore (tab)
 | Category screen | Invalid category |
 | --- | --- |
 | ![Stationery category screen](docs/screenshots/a3-category.png) | ![Category not found for ID 999](docs/screenshots/a3-not-found.png) |
+
+## Assignment 4: product data and reusable cards
+
+What changed:
+
+- **Product data:** `src/data/products.ts` exports the `Product` type (`id`, `categoryId`, `name`, `price: number`, `quantity`, `image`) and 12 campus products, two in each of the six categories.
+- **Relationship:** every product's `categoryId` matches a real `Category.id`.
+- **Prices:** prices are stored as plain numbers. The UI adds the ₹ sign and Indian digit grouping (₹1,199).
+- **Reusable card:** `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`. It shows the image, the name (at most two lines), the pack size, the ₹ price and an accessible ADD `Pressable`.
+- **Filtering:** the category screen keeps only matching products with `products.filter(product => product.categoryId === id)`. It renders them in a two-column grid with `ScrollView` + `map`, keyed by `product.id`, under a "Products · n items" header.
+- **ADD:** ADD shows an `Alert` naming that product ("Cart coming soon"). There is no cart state, counter or storage.
+- **Unknown IDs:** `/category/999` still shows the "Category not found" view.
+
+### Screenshots
+
+| Products in a category | ADD alert |
+| --- | --- |
+| ![Study Gear products in a two-column grid](docs/screenshots/a4-products.png) | ![Cart coming soon alert for headphones](docs/screenshots/a4-add-alert.png) |

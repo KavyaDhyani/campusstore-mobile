@@ -4,11 +4,13 @@
  * Unknown ids (e.g. /category/999) show a "Category not found" view instead.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { CampusColors, Spacing } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,6 +18,12 @@ export default function CategoryScreen() {
 
   const category = categories.find((item) => item.id === id);
   const title = category?.name ?? 'Category';
+
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} can be added once the cart is ready.`);
+  };
 
   if (!category) {
     return (
@@ -60,13 +68,19 @@ export default function CategoryScreen() {
             </View>
           </View>
 
-          <View style={styles.comingSoonCard}>
-            <Text style={styles.comingSoonEmoji}>📦</Text>
-            <Text style={styles.comingSoonTitle}>Products coming next</Text>
-            <Text style={styles.comingSoonText}>
-              We’re stocking the shelves for {category.name}. Products arrive in
-              the next update.
-            </Text>
+          <View style={styles.productsSection}>
+            <View style={styles.productsHeader}>
+              <Text style={styles.productsTitle}>Products</Text>
+              <Text style={styles.productsCount}>{categoryProducts.length} items</Text>
+            </View>
+
+            <View style={styles.productGrid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.productGridItem}>
+                  <ProductCard product={product} onAdd={handleAdd} />
+                </View>
+              ))}
+            </View>
           </View>
 
           <Pressable
@@ -135,31 +149,36 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // Found: "Products coming next" placeholder
-  comingSoonCard: {
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    backgroundColor: CampusColors.white,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: CampusColors.border,
+
+  // Products
+  productsSection: {
+    gap: 12,
   },
-  comingSoonEmoji: {
-    fontSize: 34,
+  // "Products" on the left, the item count on the right.
+  productsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
   },
-  comingSoonTitle: {
+  productsTitle: {
     color: CampusColors.ink,
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '800',
   },
-  comingSoonText: {
+  productsCount: {
     color: CampusColors.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  // 2-column grid, same idea as the category grid on Home.
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 14,
+  },
+  productGridItem: {
+    width: '48%',
   },
 
   // Not found

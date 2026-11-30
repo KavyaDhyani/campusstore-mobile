@@ -42,6 +42,66 @@ src/
     products.ts        Product type and local product list
 ```
 
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── native tab bar, Stack header hidden
+│   ├── Home    /            header, search, category grid, campus notes
+│   └── Explore /explore
+└── category/[id]  ── pushed on top of the tabs, Stack header with back arrow
+        /category/stationery   → category header + 2-column product list
+        /category/<empty>      → category header + "No products yet"
+        /category/999          → full-screen "Category not found"
+
+Home ──tap category card──▶ router.push({ pathname: '/category/[id]', params: { id } })
+Category ──back arrow / "Back to Home"──▶ Home
+```
+
+`unstable_settings.anchor = '(tabs)'` keeps Home under a category screen even when the app is opened straight on a category link.
+
+## TypeScript models
+
+```ts
+// src/data/categories.ts
+type Category = {
+  id: string;     // used in the URL: /category/<id>
+  name: string;
+  image: string;  // remote image URL
+};
+
+// src/data/products.ts
+type Product = {
+  id: string;
+  categoryId: Category['id']; // must match a Category.id
+  name: string;
+  price: number;              // stored as a number; the UI adds ₹
+  quantity: string;           // pack size, e.g. "750 ml"
+  image: string;
+};
+
+// Component props
+type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
+type ProductCardProps  = { product: Product;  onAdd: (product: Product) => void };
+```
+
+## Test scenarios
+
+| # | Steps | Expected result |
+| --- | --- | --- |
+| 1 | Open the app | Home shows the header, search box, 6 categories and the tab bar, with no crash |
+| 2 | Type `pens` in search | ✕ appears and "Searching for: “pens”" shows; the categories are not filtered |
+| 3 | Tap ✕ | The text, ✕ and preview all disappear |
+| 4 | Type only spaces | ✕ appears but no preview (the text is trimmed) |
+| 5 | Tap each category card | Its own screen opens with the right title, ID and image |
+| 6 | Check every category | It lists only its own products, two per row |
+| 7 | Tap ADD on a product | Alert "Cart coming soon" names that exact product |
+| 8 | Temporarily set the category's products to `[]` | "0 items" and "No products yet" show under the category header |
+| 9 | Open `/category/999` | A different, full-screen "Category not found" view shows, with no crash |
+| 10 | Back arrow / "Back to Home" | Returns to Home with the search and grid intact |
+| 11 | Tap the Explore tab, then Home | The tabs switch; the tab bar is hidden on category screens |
+| 12 | Run `npx tsc --noEmit` and `npx expo lint` | No errors or warnings |
+
 ## Assignment 1: static home shell
 
 What changed:
@@ -122,3 +182,21 @@ What changed:
 | Products in a category | ADD alert |
 | --- | --- |
 | ![Study Gear products in a two-column grid](docs/screenshots/a4-products.png) | ![Cart coming soon alert for headphones](docs/screenshots/a4-add-alert.png) |
+
+## Assignment 5: complete browsing experience
+
+What changed:
+
+- **FlatList:** the category screen renders its products with a `FlatList` instead of `ScrollView` + `map`: `data={categoryProducts}`, `renderItem={({ item }) => …}`, `keyExtractor={(item) => item.id}`, `numColumns={2}`.
+- **Two-column rows:** `columnWrapperStyle` lays out each row of two equal cards. A lone last card stays half width.
+- **Header and footer:** `ListHeaderComponent` holds the category image, name, ID and the "Products · n items" count. `ListFooterComponent` holds the "Back to Home" button.
+- **Empty vs invalid:** `ListEmptyComponent` shows "No products yet" inside the page of a real category that has no products. An unknown ID shows the separate full-screen "Category not found" view.
+- **ADD:** still shows only the product-specific alert. There is no cart.
+- **Regression:** search, the category grid, navigation, Back and the tabs from Assignments 1–4 all still work.
+- **Docs:** this README now covers the navigation flow, folder tree, TypeScript models and test scenarios.
+
+### Screenshots
+
+| Two-column FlatList | Empty category | Invalid category |
+| --- | --- | --- |
+| ![Snacks products in a FlatList](docs/screenshots/a5-flatlist.png) | ![No products yet empty state](docs/screenshots/a5-empty.png) | ![Category not found for ID 999](docs/screenshots/a3-not-found.png) |

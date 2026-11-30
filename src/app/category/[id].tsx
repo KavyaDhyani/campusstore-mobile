@@ -4,7 +4,7 @@
  * Unknown ids (e.g. /category/999) show a "Category not found" view instead.
  */
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -50,47 +50,72 @@ export default function CategoryScreen() {
     );
   }
 
+  // Everything above the products: hero image, title block, "Products · n items".
+  const listHeader = (
+    <View style={styles.listHeader}>
+      <View style={styles.heroCard}>
+        <Image style={styles.heroImage} source={{ uri: category.image }} />
+      </View>
+
+      <View style={styles.titleBlock}>
+        <Text style={styles.kicker}>Category</Text>
+        <Text style={styles.title}>{category.name}</Text>
+        <View style={styles.idChip}>
+          <Text style={styles.idChipText}>ID: {category.id}</Text>
+        </View>
+      </View>
+
+      <View style={styles.productsHeader}>
+        <Text style={styles.productsTitle}>Products</Text>
+        <Text style={styles.productsCount}>
+          {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+        </Text>
+      </View>
+    </View>
+  );
+
+  // Under the last row of products.
+  const listFooter = (
+    <Pressable
+      style={styles.backButton}
+      onPress={() => router.back()}
+      accessibilityRole="button"
+    >
+      <Text style={styles.backButtonText}>Back to Home</Text>
+    </Pressable>
+  );
+
+  // Shown by the FlatList when a real category has no products.
+  const emptyState = (
+    <View style={styles.emptyCard}>
+      <Text style={styles.emptyEmoji}>📭</Text>
+      <Text style={styles.emptyTitle}>No products yet</Text>
+      <Text style={styles.emptyText}>
+        {category.name} is being restocked. Check back soon!
+      </Text>
+    </View>
+  );
+
   return (
     <>
       <Stack.Screen options={{ title }} />
 
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.heroCard}>
-            <Image style={styles.heroImage} source={{ uri: category.image }} />
-          </View>
-
-          <View style={styles.titleBlock}>
-            <Text style={styles.kicker}>Category</Text>
-            <Text style={styles.title}>{category.name}</Text>
-            <View style={styles.idChip}>
-              <Text style={styles.idChipText}>ID: {category.id}</Text>
+        <FlatList
+          data={categoryProducts}
+          renderItem={({ item }) => (
+            <View style={styles.productCell}>
+              <ProductCard product={item} onAdd={handleAdd} />
             </View>
-          </View>
-
-          <View style={styles.productsSection}>
-            <View style={styles.productsHeader}>
-              <Text style={styles.productsTitle}>Products</Text>
-              <Text style={styles.productsCount}>{categoryProducts.length} items</Text>
-            </View>
-
-            <View style={styles.productGrid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.productGridItem}>
-                  <ProductCard product={product} onAdd={handleAdd} />
-                </View>
-              ))}
-            </View>
-          </View>
-
-          <Pressable
-            style={styles.backButton}
-            onPress={() => router.back()}
-            accessibilityRole="button"
-          >
-            <Text style={styles.backButtonText}>Back to Home</Text>
-          </Pressable>
-        </ScrollView>
+          )}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.productRow}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={emptyState}
+          ListFooterComponent={listFooter}
+          contentContainerStyle={styles.listContent}
+        />
       </SafeAreaView>
     </>
   );
@@ -101,10 +126,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: CampusColors.page,
   },
-  content: {
+  // FlatList contentContainerStyle: padding around the header, rows and footer.
+  listContent: {
     padding: 20,
     paddingBottom: Spacing.five,
+  },
+  // Wraps everything above the products.
+  listHeader: {
     gap: Spacing.four,
+    marginBottom: 14,
   },
 
   // Found: hero image
@@ -149,11 +179,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-
   // Products
-  productsSection: {
-    gap: 12,
-  },
   // "Products" on the left, the item count on the right.
   productsHeader: {
     flexDirection: 'row',
@@ -170,18 +196,44 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  // 2-column grid, same idea as the category grid on Home.
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  // columnWrapperStyle: one ROW of two cards. space-between pushes them to the edges.
+  productRow: {
     justifyContent: 'space-between',
-    rowGap: 14,
+    marginBottom: 14,
   },
-  productGridItem: {
+  // One cell. Two 48% cells per row leave a 4% gutter; a lone last card stays half width.
+  productCell: {
     width: '48%',
   },
 
-  // Not found
+  // Empty state (real category, zero products): a dashed card INSIDE the category page.
+  emptyCard: {
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 32,
+    paddingHorizontal: 20,
+    backgroundColor: CampusColors.white,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: CampusColors.border,
+  },
+  emptyEmoji: {
+    fontSize: 36,
+  },
+  emptyTitle: {
+    color: CampusColors.ink,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  emptyText: {
+    color: CampusColors.muted,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+
+  // Not found (unknown id): a full-screen centred message, no category header.
   notFound: {
     flex: 1,
     alignItems: 'center',

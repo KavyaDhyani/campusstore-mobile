@@ -4,6 +4,8 @@ CampusStore is a mobile app for browsing campus essentials: stationery, snacks, 
 
 It is built with Expo, Expo Router, React Native core components and TypeScript. The app grows over five assignments in this one repository, and each assignment is tagged (`assignment-1` to `assignment-5`).
 
+Demo videos for all five assignments: [Google Drive folder](https://drive.google.com/drive/folders/1Ea4Q2fvVqs2r2TPSiQs16oWNbRqwMnQi)
+
 ## Run the app
 
 ```bash
@@ -104,6 +106,8 @@ type ProductCardProps  = { product: Product;  onAdd: (product: Product) => void 
 
 ## Assignment 1: static home shell
 
+**Demo video:** [a1-demo.mp4](https://drive.google.com/file/d/1s6g0CFsR8zHImQuwkb1FebsAg1wBYJNe/view?usp=sharing)
+
 What changed:
 
 - **Home screen** (`src/app/index.tsx`) replaces the Expo starter screen.
@@ -123,6 +127,8 @@ What changed:
 
 ## Assignment 2: interactive home and data-driven categories
 
+**Demo video:** [a2-demo.mp4](https://drive.google.com/file/d/1J4PZciKtgoPmAfLbmaGUcTMM6hyw28oU/view?usp=sharing)
+
 What changed:
 
 - **Controlled search:** the search `TextInput` keeps its text in `useState` (`value` + `onChangeText`).
@@ -140,6 +146,8 @@ What changed:
 | ![Search preview and category grid](docs/screenshots/a2-search-grid.png) | ![Alert after tapping a category](docs/screenshots/a2-alert.png) |
 
 ## Assignment 3: category navigation
+
+**Demo video:** [a3-demo.mp4](https://drive.google.com/file/d/14KipIGc8zEbdGs7GaZ6LmTA_QAZLfGK-/view?usp=sharing)
 
 What changed:
 
@@ -167,6 +175,8 @@ Explore (tab)
 
 ## Assignment 4: product data and reusable cards
 
+**Demo video:** [a4-demo.mp4](https://drive.google.com/file/d/1uphCTJTXhfSjYqElVdiyGjHr8-qY8FNG/view?usp=sharing)
+
 What changed:
 
 - **Product data:** `src/data/products.ts` exports the `Product` type (`id`, `categoryId`, `name`, `price: number`, `quantity`, `image`) and 12 campus products, two in each of the six categories.
@@ -184,6 +194,8 @@ What changed:
 | ![Study Gear products in a two-column grid](docs/screenshots/a4-products.png) | ![Cart coming soon alert for headphones](docs/screenshots/a4-add-alert.png) |
 
 ## Assignment 5: complete browsing experience
+
+**Demo video:** [a5-demo.mp4](https://drive.google.com/file/d/1wd51OkX70aTnKwKzZA9QtlmFxybP8kB7/view?usp=sharing)
 
 What changed:
 

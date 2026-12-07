@@ -45,3 +45,6 @@ example
 # Windows download leftovers and the assignment brief
 *:Zone.Identifier
 Hw-1.md
+
+# Claude Code local settings
+.claude/
